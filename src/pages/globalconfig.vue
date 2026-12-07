@@ -546,6 +546,7 @@ async function getFields() {
     subExcludes.value = await fetchField("sub_exclude");
     logExcludes.value = await fetchField("log_exclude");
     logIncludes.value = await fetchField("log_include");
+    stripPatterns.value = await fetchField("duplicate_strip_patterns");
     similarityFields.value = await fetchField("description_similarity_threshold");
     if (similarityFields.value.length > 0) {
       const parsed = Number(similarityFields.value[0].Value);
