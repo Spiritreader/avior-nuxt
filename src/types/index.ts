@@ -162,6 +162,7 @@ export interface ScanJob {
   Filetypes: string[]
   IgnoredFiletypes: string[]
   MinAgeDays: number
+  DeleteIgnored: boolean
   Cron: string
   Enabled: boolean
 }
@@ -179,6 +180,7 @@ export interface ScanRun {
   SkippedIgnored: number
   SkippedTooNew: number
   SkippedExists: number
+  DeletedIgnored: number
   Inserted: number
   Distribution?: Record<string, number>
   Error?: string

@@ -39,6 +39,7 @@
       >
         <template v-slot:item.path="{ item }">
           <span class="code-font text-caption">{{ item.Path }}</span>
+          <v-chip v-if="item.DeleteIgnored" size="x-small" color="orange" variant="tonal" class="ml-2">delete .INFO.log</v-chip>
         </template>
         <template v-slot:item.executing="{ item }">
           {{ clientName(item.ExecutingClientID) }}
@@ -97,7 +98,7 @@
         </template>
         <template v-slot:item.counts="{ item }">
           found {{ item.Found }} · inserted {{ item.Inserted }} · exists {{ item.SkippedExists }} ·
-          ignored {{ item.SkippedIgnored }} · too new {{ item.SkippedTooNew }}
+          ignored {{ item.SkippedIgnored }} · deleted info.log {{ item.DeletedIgnored || 0 }} · too new {{ item.SkippedTooNew }}
         </template>
         <template v-slot:item.Distribution="{ item }">
           {{ distributionText(item) }}
@@ -143,6 +144,11 @@
               <v-col cols="12">
                 <v-text-field label="Minimum age in days" variant="outlined" type="number" min="0"
                   v-model.number="draft.MinAgeDays"></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-checkbox label="Delete sidecar files (e.g. *.INFO.log) before adding jobs" color="indigo-lighten-2"
+                  hint="Instead of skipping a recording whose ignored sidecar exists, delete the sidecar so the recording is queued" persistent-hint
+                  v-model="draft.DeleteIgnored"></v-checkbox>
               </v-col>
               <v-col cols="12">
                 <v-text-field label="Cron expression (optional, empty = manual only)" variant="outlined"
@@ -278,6 +284,7 @@ interface Draft {
   ExecutingClientID: string;
   TargetClientIDs: string[];
   MinAgeDays: number;
+  DeleteIgnored: boolean;
   Cron: string;
   Enabled: boolean;
 }
@@ -287,6 +294,7 @@ const draft = reactive<Draft>({
   ExecutingClientID: "",
   TargetClientIDs: [],
   MinAgeDays: 0,
+  DeleteIgnored: false,
   Cron: "",
   Enabled: true,
 });
@@ -299,6 +307,7 @@ function openCreate() {
   draft.ExecutingClientID = clients.value[0]?.ID ?? "";
   draft.TargetClientIDs = [];
   draft.MinAgeDays = 0;
+  draft.DeleteIgnored = false;
   draft.Cron = "";
   draft.Enabled = true;
   filetypesText.value = "ts, mpg, mkv";
@@ -314,6 +323,7 @@ function openEdit(job: ScanJob) {
   draft.ExecutingClientID = job.ExecutingClientID;
   draft.TargetClientIDs = [...(job.TargetClientIDs || [])];
   draft.MinAgeDays = job.MinAgeDays || 0;
+  draft.DeleteIgnored = !!job.DeleteIgnored;
   draft.Cron = job.Cron || "";
   draft.Enabled = job.Enabled;
   filetypesText.value = (job.Filetypes || []).join(", ");
@@ -360,6 +370,7 @@ async function save() {
     Filetypes: splitList(filetypesText.value),
     IgnoredFiletypes: splitList(ignoredText.value),
     MinAgeDays: Number(draft.MinAgeDays) || 0,
+    DeleteIgnored: !!draft.DeleteIgnored,
     Cron: draft.Cron.trim(),
     Enabled: draft.Enabled,
   };
