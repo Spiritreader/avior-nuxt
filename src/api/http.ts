@@ -19,6 +19,7 @@ export class HttpError extends Error {
     readonly statusText: string,
     method: string,
     url: string,
+    readonly body: string = "",
   ) {
     super(`${method} ${url} failed: ${status} ${statusText}`)
     this.name = 'HttpError'
@@ -49,7 +50,8 @@ async function request<T>(url: string, init?: RequestInit, timeoutMs = DEFAULT_T
   }
 
   if (!res.ok) {
-    throw new HttpError(res.status, res.statusText, init?.method ?? 'GET', url)
+    const body = await res.text().catch(() => "")
+    throw new HttpError(res.status, res.statusText, init?.method ?? 'GET', url, body.slice(0, 300))
   }
 
   const text = await res.text()

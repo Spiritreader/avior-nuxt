@@ -320,6 +320,17 @@ function openEdit(job: ScanJob) {
   dialog.value = true;
 }
 
+
+function errorDetail(e: HttpError): string {
+  const body = (e.body || "").trim();
+  if (!body) return "check name, path, executing instance, target clients and cron syntax";
+  try {
+    const parsed = JSON.parse(body);
+    if (typeof parsed === "string" && parsed) return parsed;
+  } catch { /* plain text body */ }
+  return body;
+}
+
 function splitList(text: string): string[] {
   return text.split(",").map((s) => s.trim()).filter(Boolean);
 }
@@ -355,7 +366,7 @@ async function save() {
   } catch (e) {
     console.error(e);
     formError.value = e instanceof HttpError
-      ? `Saving failed (HTTP ${e.status}). Check name, path, executing instance, target clients and cron syntax.`
+      ? `Saving failed (HTTP ${e.status}): ${errorDetail(e)}`
       : "Saving failed. Check the executing instance's main.log for details.";
   } finally {
     saving.value = false;
