@@ -110,35 +110,53 @@
     </v-card>
 
     <!-- Create / edit -->
-    <v-dialog v-model="dialog" max-width="640" persistent>
-      <v-card>
+    <v-dialog v-model="dialog" max-width="640" persistent scrollable>
+      <v-card style="max-height: 90vh">
         <v-card-title>{{ editingId ? "Edit scan job" : "New scan job" }}</v-card-title>
-        <v-container class="px-6">
+        <v-container class="px-6 pt-2">
           <v-form ref="form" @submit.prevent="save">
-            <v-text-field label="Name" variant="outlined" required v-model="draft.Name"></v-text-field>
-            <v-text-field label="Path (as seen by the executing instance)" variant="outlined" required
-              hint="e.g. /recording_pool/recording — top level only, not recursive" persistent-hint
-              v-model="draft.Path"></v-text-field>
-            <v-select label="Executing instance (fixed)" variant="outlined" required
-              :items="clientItems" item-title="Name" item-value="ID" v-model="draft.ExecutingClientID"></v-select>
-            <v-select label="Target clients (jobs are distributed evenly)" variant="outlined" required multiple
-              chips :items="clientItems" item-title="Name" item-value="ID" v-model="draft.TargetClientIDs"></v-select>
-            <v-text-field label="Filetypes (comma separated)" variant="outlined" v-model="filetypesText"></v-text-field>
-            <v-text-field label="Ignored filetypes (comma separated)" variant="outlined"
-              hint="A file is skipped when <file>.<suffix> exists beside it" persistent-hint
-              v-model="ignoredText"></v-text-field>
-            <v-text-field label="Minimum age in days" variant="outlined" type="number" min="0"
-              v-model.number="draft.MinAgeDays"></v-text-field>
-            <v-select label="Cron preset" variant="outlined" :items="cronPresets" v-model="cronPreset"
-              @update:model-value="applyPreset"></v-select>
-            <v-text-field label="Cron expression (5 fields, optional)" variant="outlined"
-              hint="minute hour day-of-month month day-of-week, e.g. 0 3 * * *" persistent-hint
-              v-model="draft.Cron"></v-text-field>
-            <v-switch label="Enabled (cron active; manual start always possible)" color="indigo-lighten-2"
-              v-model="draft.Enabled"></v-switch>
+            <v-row dense>
+              <v-col cols="12">
+                <v-text-field label="Name" variant="outlined" required v-model="draft.Name"></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-text-field label="Path (as seen by the executing instance)" variant="outlined" required
+                  hint="e.g. /recording_pool/recording — top level only, not recursive" persistent-hint
+                  v-model="draft.Path"></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-select label="Executing instance (fixed)" variant="outlined" required
+                  :items="clientItems" item-title="Name" item-value="ID" v-model="draft.ExecutingClientID"></v-select>
+              </v-col>
+              <v-col cols="12">
+                <v-select label="Target clients (jobs are distributed evenly)" variant="outlined" required multiple
+                  chips :items="clientItems" item-title="Name" item-value="ID" v-model="draft.TargetClientIDs"></v-select>
+              </v-col>
+              <v-col cols="12">
+                <v-text-field label="Filetypes (comma separated)" variant="outlined" v-model="filetypesText"></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-text-field label="Ignored filetypes (comma separated)" variant="outlined"
+                  hint="A file is skipped when <file>.<suffix> exists beside it" persistent-hint
+                  v-model="ignoredText"></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-text-field label="Minimum age in days" variant="outlined" type="number" min="0"
+                  v-model.number="draft.MinAgeDays"></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-text-field label="Cron expression (optional, empty = manual only)" variant="outlined"
+                  hint="minute hour day-of-month month day-of-week — e.g. 0 3 * * * daily 03:00 · */15 * * * * every 15 min · 0 3 * * 1 Mondays 03:00"
+                  persistent-hint v-model="draft.Cron"></v-text-field>
+              </v-col>
+              <v-col cols="12">
+                <v-switch label="Enabled (cron active; manual start always possible)" color="indigo-lighten-2"
+                  v-model="draft.Enabled"></v-switch>
+              </v-col>
+            </v-row>
           </v-form>
         </v-container>
-        <v-alert v-if="formError" type="error" variant="tonal" density="compact" class="mx-4 mb-2">{{ formError }}</v-alert>
+        <v-alert v-if="formError" type="error" variant="tonal" density="compact" class="mx-4 my-3">{{ formError }}</v-alert>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn variant="text" @click="dialog = false">Cancel</v-btn>
@@ -253,15 +271,6 @@ const editingId = ref("");
 const formError = ref("");
 const filetypesText = ref("ts, mpg, mkv");
 const ignoredText = ref("INFO.log");
-const cronPreset = ref("");
-const cronPresets = [
-  { title: "No cron (manual only)", value: "" },
-  { title: "Every 15 minutes", value: "*/15 * * * *" },
-  { title: "Hourly", value: "0 * * * *" },
-  { title: "Daily 03:00", value: "0 3 * * *" },
-  { title: "Mondays 03:00", value: "0 3 * * 1" },
-];
-
 interface Draft {
   Name: string;
   Path: string;
@@ -281,10 +290,6 @@ const draft = reactive<Draft>({
   Enabled: true,
 });
 
-function applyPreset(value: string) {
-  draft.Cron = value;
-}
-
 function openCreate() {
   editingId.value = "";
   formError.value = "";
@@ -294,7 +299,6 @@ function openCreate() {
   draft.TargetClientIDs = [];
   draft.MinAgeDays = 0;
   draft.Cron = "";
-  cronPreset.value = "";
   draft.Enabled = true;
   filetypesText.value = "ts, mpg, mkv";
   ignoredText.value = "INFO.log";
@@ -310,7 +314,6 @@ function openEdit(job: ScanJob) {
   draft.TargetClientIDs = [...(job.TargetClientIDs || [])];
   draft.MinAgeDays = job.MinAgeDays || 0;
   draft.Cron = job.Cron || "";
-  cronPreset.value = cronPresets.some((p) => p.value === draft.Cron) ? draft.Cron : "__custom__";
   draft.Enabled = job.Enabled;
   filetypesText.value = (job.Filetypes || []).join(", ");
   ignoredText.value = (job.IgnoredFiletypes || []).join(", ");
