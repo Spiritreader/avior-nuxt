@@ -58,6 +58,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/scanner': RouteRecordInfo<
+      '/scanner',
+      '/scanner',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/settings': RouteRecordInfo<
       '/settings',
       '/settings',
@@ -105,6 +112,12 @@ declare module 'vue-router/auto-routes' {
     'src/pages/jobs.vue': {
       routes:
         | '/jobs'
+      views:
+        | never
+    }
+    'src/pages/scanner.vue': {
+      routes:
+        | '/scanner'
       views:
         | never
     }

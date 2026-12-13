@@ -150,6 +150,40 @@ export interface DaemonClient {
   active?: boolean
 }
 
+/* ------------------------------------------------------------------- scanner */
+
+/** GET <address>/scan-jobs/ -- a persistent avior-dis style scan definition. */
+export interface ScanJob {
+  ID: string
+  Name: string
+  Path: string
+  TargetClientIDs: string[]
+  ExecutingClientID: string
+  Filetypes: string[]
+  IgnoredFiletypes: string[]
+  MinAgeDays: number
+  Cron: string
+  Enabled: boolean
+}
+
+/** GET <address>/scan-runs/ -- one execution of a ScanJob. */
+export interface ScanRun {
+  ID: string
+  ScanJobID: string
+  ScanJobName: string
+  Trigger: string
+  StartedAt: string
+  FinishedAt?: string
+  Status: string
+  Found: number
+  SkippedIgnored: number
+  SkippedTooNew: number
+  SkippedExists: number
+  Inserted: number
+  Distribution?: Record<string, number>
+  Error?: string
+}
+
 /* ----------------------------------------------------------------------- jobs */
 
 export interface JobAssignedClient {

@@ -100,6 +100,11 @@ const items = ref<NavItem[]>([
     to: "/globalconfig",
   },
   {
+    icon: "mdi-magnify-scan",
+    title: "Scanner",
+    to: "/scanner",
+  },
+  {
     icon: "mdi-remote",
     title: "Frontend Settings",
     to: "/settings",
