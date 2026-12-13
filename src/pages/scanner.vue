@@ -169,7 +169,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref } from "vue";
-import { del, get, post, put } from "@/api/http";
+import { del, get, post, put, HttpError } from "@/api/http";
 import { useClientResolution } from "@/composables/useClientResolution";
 import type { DaemonClient, ScanJob, ScanRun } from "@/types";
 
@@ -354,7 +354,9 @@ async function save() {
     await refreshAll();
   } catch (e) {
     console.error(e);
-    formError.value = "Saving failed — check cron syntax and the selected clients, then look at the server log.";
+    formError.value = e instanceof HttpError
+      ? `Saving failed (HTTP ${e.status}). Check name, path, executing instance, target clients and cron syntax.`
+      : "Saving failed. Check the executing instance's main.log for details.";
   } finally {
     saving.value = false;
   }
