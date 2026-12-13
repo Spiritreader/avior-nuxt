@@ -111,9 +111,9 @@
 
     <!-- Create / edit -->
     <v-dialog v-model="dialog" max-width="640" persistent scrollable>
-      <v-card style="max-height: 90vh">
+      <v-card class="d-flex flex-column" style="max-height: 92vh">
         <v-card-title>{{ editingId ? "Edit scan job" : "New scan job" }}</v-card-title>
-        <v-container class="px-6 pt-2">
+        <v-card-text ref="cardText" class="flex-grow-1 overflow-y-auto px-6 pt-2">
           <v-form ref="form" @submit.prevent="save">
             <v-row dense>
               <v-col cols="12">
@@ -155,8 +155,8 @@
               </v-col>
             </v-row>
           </v-form>
-        </v-container>
-        <v-alert v-if="formError" type="error" variant="tonal" density="compact" class="mx-4 my-3">{{ formError }}</v-alert>
+          <v-alert v-if="formError" type="error" variant="tonal" density="compact" class="mt-4">{{ formError }}</v-alert>
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn variant="text" @click="dialog = false">Cancel</v-btn>
@@ -266,6 +266,7 @@ async function refresh() {
 /* ------------------------------------------------------------------- dialog */
 
 const dialog = ref(false);
+const cardText = ref<any>(null);
 const saving = ref(false);
 const editingId = ref("");
 const formError = ref("");
@@ -331,6 +332,14 @@ function errorDetail(e: HttpError): string {
   return body;
 }
 
+
+function scrollCardToBottom() {
+  requestAnimationFrame(() => {
+    const el = cardText.value?.$el as HTMLElement | undefined;
+    if (el) el.scrollTop = el.scrollHeight;
+  });
+}
+
 function splitList(text: string): string[] {
   return text.split(",").map((s) => s.trim()).filter(Boolean);
 }
@@ -339,6 +348,7 @@ async function save() {
   formError.value = "";
   if (!draft.Name.trim() || !draft.Path.trim() || !draft.ExecutingClientID || draft.TargetClientIDs.length === 0) {
     formError.value = "Name, path, executing instance and at least one target client are required.";
+    scrollCardToBottom();
     return;
   }
   const payload = {
@@ -368,6 +378,7 @@ async function save() {
     formError.value = e instanceof HttpError
       ? `Saving failed (HTTP ${e.status}): ${errorDetail(e)}`
       : "Saving failed. Check the executing instance's main.log for details.";
+    scrollCardToBottom();
   } finally {
     saving.value = false;
   }
