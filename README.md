@@ -86,6 +86,10 @@ node server/index.js   # or: pnpm start
 Express serves the built `dist/` and `/api` together on a single `PORT`
 (default `10009`).
 
+If MongoDB is not ready at startup, the API retries five seconds after each
+failed connection attempt. Once MongoDB is available, reload any page that
+failed to load the client list. No container restart is needed.
+
 ## Configuration
 
 Environment variables:

@@ -5,17 +5,20 @@ const Client = require('./schema.js')
 
 const MONGO_URL = process.env.MONGO_URL || 'mongodb://192.168.178.75:27017/Avior'
 
-// serverSelectionTimeoutMS bounds the initial connect. bufferTimeoutMS bounds
-// queries issued while disconnected: Mongoose buffers those, so they never
-// reach server selection and would otherwise hang for its 10s default.
-// The .catch is what keeps an unreachable database from killing the process.
-mongoose
-  .connect(MONGO_URL, { serverSelectionTimeoutMS: 5000, bufferTimeoutMS: 5000 })
-  .catch(err => console.error('mongo initial connection failed:', err.message))
+// Mongoose handles reconnects only after the initial connection succeeds.
+async function connectMongo() {
+  try {
+    await mongoose.connect(MONGO_URL, { serverSelectionTimeoutMS: 5000, bufferTimeoutMS: 5000 })
+  } catch (err) {
+    console.error('mongo initial connection failed; retrying in 5s:', err.message)
+    setTimeout(connectMongo, 5000)
+  }
+}
 
 const db = mongoose.connection
 db.on('error', console.error.bind(console, 'mongo error:'))
-db.once('open', () => console.log(`mongo connected: ${MONGO_URL}`))
+db.once('open', () => console.log('mongo connected'))
+connectMongo()
 
 const app = express()
 
